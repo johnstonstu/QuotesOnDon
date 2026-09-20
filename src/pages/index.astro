@@ -8,6 +8,7 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
 ---
 
 <Base title="Quotes on don — one random quote, with the receipt">
+  <h1 class="visually-hidden">Quotes on don</h1>
   <div data-quote-root>
     <QuoteStage quote={baked} />
   </div>
@@ -16,10 +17,11 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
     <button type="button" class="btn" id="another" data-another>Show Me Another!</button>
     <a class="link-quiet" href={`/quotes/${baked.id}/`} data-permalink>permalink for this quote</a>
   </div>
+  <p class="empty" id="quote-error" hidden role="status">The quote index is unavailable. Please try again later.</p>
 
   <script>
     const root = document.querySelector('[data-quote-root]');
-    const button = document.getElementById('another');
+    const button = document.getElementById('another') as HTMLButtonElement | null;
     const permalink = document.querySelector('[data-permalink]');
     const textEl = document.querySelector('[data-quote-text]');
     const speakerEl = document.querySelector('[data-quote-speaker]');
@@ -47,6 +49,7 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
     async function loadPool(): Promise<ClientQuote[]> {
       if (pool.length) return pool;
       const res = await fetch('/quotes-index.json');
+      if (!res.ok) throw new Error(`Quote index returned ${res.status}`);
       pool = await res.json();
       return pool;
     }
@@ -55,7 +58,7 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
       if (!root || !textEl || !speakerEl) return;
       const stage = root.querySelector('figure');
       const attrib = root.querySelector('.quote-attrib');
-      const context = root.querySelector('.quote-context');
+      const context = root.querySelector<HTMLElement>('.quote-context');
       const badge = root.querySelector('.badge');
 
       textEl.textContent = quote.text;
@@ -96,7 +99,10 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
     }
 
     button?.addEventListener('click', async () => {
-      const items = await loadPool();
+      button.disabled = true;
+      try {
+        const items = await loadPool();
+        if (!items.length) throw new Error('Quote index is empty');
       const text = document.querySelector('[data-quote-text]');
       text?.classList.add('swapping');
       const next = randomOther();
@@ -105,6 +111,14 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
         text?.classList.remove('swapping');
         history.pushState({ id: next.id }, '', `/quotes/${next.id}/`);
       }, 180);
+      } catch {
+        button.textContent = 'Quotes unavailable';
+        button.setAttribute('aria-describedby', 'quote-error');
+        const error = document.getElementById('quote-error');
+        if (error) error.hidden = false;
+      } finally {
+        if (button.textContent !== 'Quotes unavailable') button.disabled = false;
+      }
     });
 
     // Deep-linkable rotation: /?id=<slug> or back/forward both land on the same quote.
@@ -126,6 +140,11 @@ const baked = quotes[Math.floor(Math.random() * quotes.length)];
       } else if (items.length) {
         currentId = items.find((q) => q.text === textEl?.textContent)?.id ?? null;
       }
-    })();
+    })().catch(() => {
+      button?.setAttribute('disabled', 'true');
+      if (button) button.textContent = 'Quotes unavailable';
+      const error = document.getElementById('quote-error');
+      if (error) error.hidden = false;
+    });
   </script>
 </Base>

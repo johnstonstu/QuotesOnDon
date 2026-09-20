@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Quotes on Don \u2014 a random quote generator with a verifiable quote pipeline.",
+  "description": "Quotes on Don — a random quote generator with a verifiable quote pipeline.",
   "scripts": {
     "dev": "astro dev",
     "build": "npm run data:check && astro build",
@@ -23,6 +23,7 @@
     "astro": "^7.3.2"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.10",
     "typescript": "^5.9.2"
   },
   "engines": {

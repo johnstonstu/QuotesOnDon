@@ -78,7 +78,7 @@ const tags = tagsWithCounts();
 
     function cardFor(q: ClientQuote) {
       const source = q.source
-        ? ` · <a href="${q.source.url}" rel="noopener nofollow">${escape(q.source.label)}</a>`
+        ? ` · <a href="${escape(q.source.url)}" rel="noopener nofollow">${escape(q.source.label)}</a>`
         : '';
       const date = q.spokenOn ? ` · ${q.spokenOn}` : '';
       const tags = q.tags.map((t) => `#${escape(t)}`).join(' ');

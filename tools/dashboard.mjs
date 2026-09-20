@@ -106,7 +106,7 @@ function render(message = null) {
 
   const candidateCards = candidates
     .sort((a, b) => (b.data.addedAt ?? '').localeCompare(a.data.addedAt ?? ''))
-    .map(({ file, data }) => {
+    .map(({ data }) => {
       const src = data.sources?.[0];
       const blocked = data.tags?.includes('from-meme');
       return `

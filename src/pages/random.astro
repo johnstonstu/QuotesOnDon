@@ -10,11 +10,18 @@ import Base from '../layouts/Base.astro';
 
   <script>
     fetch('/quotes-index.json')
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`Quote index returned ${r.status}`);
+        return r.json();
+      })
       .then((items: Array<{ id: string }>) => {
         if (!items.length) return;
         const pick = items[Math.floor(Math.random() * items.length)];
         location.replace(`/quotes/${pick.id}/`);
+      })
+      .catch(() => {
+        const fallback = document.getElementById('fallback');
+        if (fallback) fallback.textContent = 'The quote index is unavailable. Please try again or visit the archive.';
       });
   </script>
 </Base>

@@ -22,6 +22,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Astro type check
+        run: npm run check
+
       - name: Quote store conforms to the schema
         run: npm run data:check
 
